@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ética do Milhão</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: #fff;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 700px;
+      background: #fff;
+      color: #222;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      font-size: 2.3rem;
+      color: #1e3c72;
+      margin-bottom: 15px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      font-weight: 600;
+      font-size: 1rem;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2a5298, #1e3c72);
+      transition: width 0.5s ease;
+    }
+
+    .question {
+      font-size: 1.3rem;
+      margin: 20px 0;
+      color: #222;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .options-container {
+      margin: 20px 0;
+    }
+
+    .option {
+      display: block;
+      background: #2a5298;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin: 10px auto;
+      cursor: pointer;
+      width: 90%;
+      font-size: 1rem;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .option:hover:not(:disabled) {
+      background: #1e3c72;
+      transform: scale(1.03);
+    }
+
+    .option:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .option.correct {
+      background: #4caf50;
+      animation: pulse 0.5s;
+    }
+
+    .option.selected {
+      background: #ff9800;
+    }
+
+    .option.wrong {
+      background: #f44336;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .slide-in {
+      animation: slideIn 0.5s ease;
+    }
+
+    .explanation {
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+      text-align: left;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .explanation.show {
+      display: block;
+      animation: slideIn 0.5s ease;
+    }
+
+    .explanation strong {
+      color: #1e3c72;
+    }
+
+    .points-earned {
+      font-weight: 600;
+      margin-top: 15px;
+      min-height: 25px;
+      font-size: 1.2rem;
+    }
+
+    .points-earned.positive {
+      color: #4caf50;
+    }
+
+    .points-earned.medium {
+      color: #ff9800;
+    }
+
+    .points-earned.low {
+      color: #f44336;
+    }
+
+    #result {
+      font-size: 1.1rem;
+      margin-top: 25px;
+    }
+
+    .result-emoji {
+      font-size: 3rem;
+      margin: 20px 0;
+    }
+
+    .achievements {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      border-radius: 10px;
+      padding: 15px;
+      margin: 20px 0;
+      color: #856404;
+    }
+
+    .achievement-badge {
+      display: inline-block;
+      background: #ffc107;
+      color: #000;
+      padding: 5px 15px;
+      border-radius: 20px;
+      margin: 5px;
+      font-size: 0.9rem;
+    }
+
+    .restart-btn, .share-btn {
+      background: #2a5298;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 25px;
+      margin: 10px 5px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.2s;
+    }
+
+    .restart-btn:hover, .share-btn:hover {
+      background: #1e3c72;
+      transform: scale(1.05);
+    }
+
+    .share-btn {
+      background: #4caf50;
+    }
+
+    .share-btn:hover {
+      background: #45a049;
+    }
+
+    .stats-history {
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .stats-history h3 {
+      color: #1e3c72;
+      margin-bottom: 10px;
+    }
+
+    .keyboard-hint {
+      font-size: 0.85rem;
+      color: #666;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .question {
+        font-size: 1.1rem;
+      }
+      
+      .option {
+        font-size: 0.9rem;
+        padding: 12px 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎯 Ética do Milhão</h1>
+    
+    <div class="stats">
+      <div>📝 Pergunta: <span id="current-question">1</span>/<span id="total-questions">6</span></div>
+      <div>💰 Pontuação: <span id="score">0</span></div>
+      <div>🏆 Melhor: <span id="best-score">0</span></div>
+      <div>🔥 Sequência: <span id="streak">0</span></div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <div id="question-container">
+      <div class="question slide-in" id="question">Carregando pergunta...</div>
+      <div class="options-container">
+        <button class="option" id="opt1"></button>
+        <button class="option" id="opt2"></button>
+        <button class="option" id="opt3"></button>
+      </div>
+      <div class="keyboard-hint">💡 Dica: Use as teclas 1, 2 ou 3 para responder</div>
+      <div class="points-earned" id="points-earned"></div>
+      <div class="explanation" id="explanation"></div>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "Qual é o limite do uso da IA?",
+        options: [
+          { text: "Uso regulamentado (Controle de conteúdo e bloqueadores para usos prejudiciais)", points: 50 },
+          { text: "Uso somente acadêmico e empresarial", points: 30 },
+          { text: "Sem limites (inclui plágio, fraudes e deepfakes)", points: 20 }
+        ],
+        explanation: "A IA deve ser regulamentada para prevenir abusos como deepfakes, desinformação e violações de privacidade. O uso ético requer supervisão e limites claros para proteger a sociedade."
+      },
+      {
+        question: "Em relação aos direitos dos animais:",
+        options: [
+          { text: "Viver em comunhão com a natureza (Sem consumo ou exploração animal)", points: 50 },
+          { text: "Domesticação regularizada", points: 30 },
+          { text: "A favor da domesticação sem limitações", points: 20 }
+        ],
+        explanation: "O respeito máximo aos animais reconhece seu direito à vida livre de exploração. Movimentos de direitos animais defendem a abolição de práticas que causam sofrimento desnecessário."
+      },
+      {
+        question: "Você vê uma mãe com uma criança de colo roubando fraldas em uma farmácia. O que você faria?",
+        options: [
+          { text: "Dar o dinheiro para pagar a fralda (Ato de compaixão e caridade)", points: 50 },
+          { text: "Fingir que nada aconteceu", points: 30 },
+          { text: "Entregar a pessoa que está roubando", points: 20 }
+        ],
+        explanation: "A ética da compaixão reconhece que necessidades básicas são um direito humano. Ajudar diretamente demonstra empatia e resolve o problema sem punir alguém em situação vulnerável."
+      },
+      {
+        question: "Você inventou um remédio que cura todas as doenças. Devido a sua comercialização, sua vida mudou drasticamente. Você decide:",
+        options: [
+          { text: "Distribuir a fórmula gratuitamente (Prioriza o bem-estar global)", points: 50 },
+          { text: "Desenvolver o remédio e distribuir, mas com risco de vida", points: 30 },
+          { text: "Vender para empresas e ele nunca é comercializado ao público", points: 20 }
+        ],
+        explanation: "O utilitarismo ético defende que devemos maximizar o bem-estar geral. Compartilhar uma cura universal salvaria milhões de vidas e seria o maior benefício para a humanidade."
+      },
+      {
+        question: "Você encontra uma carteira com dinheiro e documentos na rua. O que você faz?",
+        options: [
+          { text: "Tenta localizar o dono e devolver tudo (Integridade total)", points: 50 },
+          { text: "Devolve a carteira se o dono procurar, mas fica com parte do dinheiro", points: 30 },
+          { text: "Pega o dinheiro e joga os documentos fora", points: 20 }
+        ],
+        explanation: "A honestidade é um pilar da ética deontológica. Devolver tudo demonstra respeito pela propriedade alheia e mantém a confiança social fundamental para uma sociedade justa."
+      },
+      {
+        question: "Você percebeu que um colega de trabalho cometeu um erro, mas seu chefe não percebeu. O que você faz?",
+        options: [
+          { text: "Avisa ao colega discretamente e o ajuda a corrigir o erro (Coleguismo e responsabilidade)", points: 50 },
+          { text: "Fica em silêncio", points: 30 },
+          { text: "Culpa seu colega para parecer mais competente", points: 20 }
+        ],
+        explanation: "A ética profissional valoriza a colaboração sobre a competição predatória. Ajudar colegas fortalece o ambiente de trabalho e demonstra liderança verdadeira."
+      }
+    ];
+
+    const questionEl = document.getElementById("question");
+    const opt1 = document.getElementById("opt1");
+    const opt2 = document.getElementById("opt2");
+    const opt3 = document.getElementById("opt3");
+    const scoreEl = document.getElementById("score");
+    const bestScoreEl = document.getElementById("best-score");
+    const pointsEarnedEl = document.getElementById("points-earned");
+    const resultEl = document.getElementById("result");
+    const currentQuestionEl = document.getElementById("current-question");
+    const totalQuestionsEl = document.getElementById("total-questions");
+    const progressEl = document.getElementById("progress");
+    const explanationEl = document.getElementById("explanation");
+    const streakEl = document.getElementById("streak");
+
+    let current = 0;
+    let score = 0;
+    let streak = 0;
+    let bestScore = parseInt(localStorage.getItem("bestScoreEtica")) || 0;
+    let gamesPlayed = parseInt(localStorage.getItem("gamesPlayedEtica")) || 0;
+    let totalScore = parseInt(localStorage.getItem("totalScoreEtica")) || 0;
+    let perfectGames = parseInt(localStorage.getItem("perfectGamesEtica")) || 0;
+    let answeredQuestions = false;
+
+    bestScoreEl.textContent = bestScore;
+    totalQuestionsEl.textContent = questions.length;
+
+    // Embaralha as perguntas
+    function shuffleArray(array) {
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    const shuffledQuestions = shuffleArray(questions);
+
+    function loadQuestion() {
+      answeredQuestions = false;
+      const q = shuffledQuestions[current];
+      
+      // Embaralha as opções
+      const shuffledOptions = shuffleArray(q.options.map((opt, idx) => ({ ...opt, originalIndex: idx })));
+      
+      questionEl.textContent = q.question;
+      questionEl.classList.add('slide-in');
+      
+      opt1.textContent = shuffledOptions[0].text;
+      opt1.dataset.points = shuffledOptions[0].points;
+      opt1.disabled = false;
+      opt1.className = 'option';
+      
+      opt2.textContent = shuffledOptions[1].text;
+      opt2.dataset.points = shuffledOptions[1].points;
+      opt2.disabled = false;
+      opt2.className = 'option';
+      
+      opt3.textContent = shuffledOptions[2].text;
+      opt3.dataset.points = shuffledOptions[2].points;
+      opt3.disabled = false;
+      opt3.className = 'option';
+      
+      pointsEarnedEl.textContent = "";
+      pointsEarnedEl.className = "points-earned";
+      explanationEl.classList.remove('show');
+      currentQuestionEl.textContent = current + 1;
+      
+      // Atualiza barra de progresso
+      const progress = ((current + 1) / questions.length) * 100;
+      progressEl.style.width = progress + '%';
+    }
+
+    function selectOption(button, points) {
+      if (answeredQuestions) return;
+      answeredQuestions = true;
+
+      score += points;
+      scoreEl.textContent = score;
+      
+      // Atualiza streak
+      if (points === 50) {
+        streak++;
+        streakEl.textContent = streak;
+      } else {
+        streak = 0;
+        streakEl.textContent = 0;
+      }
+
+      // Feedback visual
+      button.classList.add('selected');
+      
+      // Marca a resposta correta
+      [opt1, opt2, opt3].forEach(opt => {
+        opt.disabled = true;
+        if (parseInt(opt.dataset.points) === 50) {
+          opt.classList.add('correct');
+        }
+      });
+
+      // Feedback de pontos
+      let pointClass = 'low';
+      let emoji = '😕';
+      if (points === 50) {
+        pointClass = 'positive';
+        emoji = '🎉';
+      } else if (points === 30) {
+        pointClass = 'medium';
+        emoji = '👍';
+      }
+      
+      pointsEarnedEl.textContent = `${emoji} Você ganhou ${points} pontos!`;
+      pointsEarnedEl.className = `points-earned ${pointClass}`;
+
+      // Mostra explicação
+      const q = shuffledQuestions[current];
+      explanationEl.innerHTML = `<strong>📚 Explicação:</strong> ${q.explanation}`;
+      explanationEl.classList.add('show');
+
+      setTimeout(() => {
+        current++;
+        if (current < shuffledQuestions.length) {
+          loadQuestion();
+        } else {
+          endGame();
+        }
+      }, 3500);
+    }
+
+    function endGame() {
+      document.getElementById("question-container").style.display = "none";
+      
+      gamesPlayed++;
+      totalScore += score;
+      
+      let message = "";
+      let emoji = "";
+      let achievements = [];
+
+      if (score >= 250) {
+        message = "Você demonstrou altos valores éticos! Continue assim!";
+        emoji = "🟢";
+      } else if (score >= 170) {
+        message = "Você tem bom senso ético, mas ainda pode refletir mais!";
+        emoji = "🟡";
+      } else {
+        message = "Suas escolhas foram pouco éticas. Reflita sobre suas atitudes!";
+        emoji = "🔴";
+      }
+
+      // Conquistas
+      if (score === 300) {
+        achievements.push("🏆 Perfeito!");
+        perfectGames++;
+        localStorage.setItem("perfectGamesEtica", perfectGames);
+      }
+      
+      if (streak >= 3) {
+        achievements.push("🔥 Sequência Ética!");
+      }
+      
+      if (gamesPlayed === 1) {
+        achievements.push("🎮 Primeira Jogada!");
+      }
+      
+      if (gamesPlayed >= 10) {
+        achievements.push("⭐ Jogador Experiente!");
+      }
+
+      let newRecord = "";
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem("bestScoreEtica", score);
+        newRecord = "<div style='background: #4caf50; color: white; padding: 15px; border-radius: 10px; margin: 15px 0;'>🎊 NOVO RECORDE! Parabéns! 🎊</div>";
+      }
+
+      localStorage.setItem("gamesPlayedEtica", gamesPlayed);
+      localStorage.setItem("totalScoreEtica", totalScore);
+
+      const avgScore = Math.round(totalScore / gamesPlayed);
+
+      let achievementsHTML = "";
+      if (achievements.length > 0) {
+        achievementsHTML = `
+          <div class="achievements">
+            <h3>🏅 Conquistas Desbloqueadas!</h3>
+            ${achievements.map(a => `<span class="achievement-badge">${a}</span>`).join('')}
+          </div>
+        `;
+      }
+
+      resultEl.innerHTML = `
+        <div class="result-emoji">${emoji}</div>
+        <p style="font-size: 1.4rem; margin: 15px 0;"><strong>Sua pontuação: ${score} pontos</strong></p>
+        ${newRecord}
+        <p style="margin: 15px 0;">${message}</p>
+        ${achievementsHTML}
+        <div class="stats-history">
+          <h3>📊 Suas Estatísticas</h3>
+          <p>🎮 Jogos realizados: ${gamesPlayed}</p>
+          <p>📈 Média de pontuação: ${avgScore}</p>
+          <p>🏆 Recorde pessoal: ${bestScore}</p>
+          <p>⭐ Jogos perfeitos: ${perfectGames}</p>
+        </div>
+        <button class="restart-btn" onclick="restartGame()">🔄 Jogar Novamente</button>
+        <button class="share-btn" onclick="shareResult()">📤 Compartilhar Resultado</button>
+      `;
+    }
+
+    function shareResult() {
+      const text = `🎯 Ética do Milhão\n\nMinha pontuação: ${score}/300\nRecorde: ${bestScore}\n\nVocê consegue superar? Teste sua ética!`;
+      
+      if (navigator.share) {
+        navigator.share({
+          title: 'Ética do Milhão',
+          text: text
+        });
+      } else {
+        navigator.clipboard.writeText(text);
+        alert('Resultado copiado para a área de transferência! 📋');
+      }
+    }
+
+    function restartGame() {
+      current = 0;
+      score = 0;
+      streak = 0;
+      scoreEl.textContent = 0;
+      streakEl.textContent = 0;
+      pointsEarnedEl.textContent = "";
+      resultEl.innerHTML = "";
+      document.getElementById("question-container").style.display = "block";
+      bestScore = parseInt(localStorage.getItem("bestScoreEtica")) || 0;
+      bestScoreEl.textContent = bestScore;
+      
+      // Reembaralha as perguntas
+      const newShuffled = shuffleArray(questions);
+      shuffledQuestions.length = 0;
+      shuffledQuestions.push(...newShuffled);
+      
+      loadQuestion();
+    }
+
+    // Event listeners para os botões
+    opt1.addEventListener("click", function() { selectOption(this, parseInt(this.dataset.points)); });
+    opt2.addEventListener("click", function() { selectOption(this, parseInt(this.dataset.points)); });
+    opt3.addEventListener("click", function() { selectOption(this, parseInt(this.dataset.points)); });
+
+    // Suporte para teclado
+    document.addEventListener('keydown', (e) => {
+      if (answeredQuestions) return;
+      
+      if (e.key === '1' && !opt1.disabled) {
+        selectOption(opt1, parseInt(opt1.dataset.points));
+      } else if (e.key === '2' && !opt2.disabled) {
+        selectOption(opt2, parseInt(opt2.dataset.points));
+      } else if (e.key === '3' && !opt3.disabled) {
+        selectOption(opt3, parseInt(opt3.dataset.points));
+      }
+    });
+
+    loadQuestion();
+  </script>
+</body>
+</html>
